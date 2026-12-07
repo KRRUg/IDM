@@ -4,7 +4,7 @@ namespace App\DataFixtures;
 
 use App\Entity\User;
 use DateInterval;
-use DateTimeImmutable;
+use DateTime;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use NumberToWords\NumberToWords;
@@ -42,7 +42,7 @@ class UserFixtures extends Fixture
             $user->setIsSuperadmin(false);
             $user->setGender(1 == $i % 3 ? 'f' : 'm');
             if ($i < 10){
-                $user->setBirthdate((new DateTimeImmutable("midnight"))->sub(DateInterval::createFromDateString(($i+10).' years')));
+                $user->setBirthdate((new DateTime("midnight"))->sub(DateInterval::createFromDateString(($i+10).' years')));
             }
             $this->addReference('user-'.$i, $user);
             $manager->persist($user);
