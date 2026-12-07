@@ -20,32 +20,32 @@
         "ramsey/uuid-doctrine": "^1.6",
         "sensio/framework-extra-bundle": "^6.2",
         "sentry/sentry-symfony": "^4.4",
-        "symfony/asset": "5.4.*",
-        "symfony/console": "5.4.*",
-        "symfony/dotenv": "5.4.*",
+        "symfony/asset": "6.4.*",
+        "symfony/console": "6.4.*",
+        "symfony/dotenv": "6.4.*",
         "symfony/flex": "^2.1",
-        "symfony/framework-bundle": "5.4.*",
-        "symfony/intl": "5.4.*",
-        "symfony/mailer": "5.4.*",
+        "symfony/framework-bundle": "6.4.*",
+        "symfony/intl": "6.4.*",
+        "symfony/mailer": "6.4.*",
         "symfony/monolog-bundle": "^3.6",
-        "symfony/options-resolver": "5.4.*",
-        "symfony/password-hasher": "5.4.*",
-        "symfony/property-access": "5.4.*",
-        "symfony/property-info": "5.4.*",
-        "symfony/runtime": "5.4.*",
-        "symfony/security-bundle": "5.4.*",
-        "symfony/serializer": "5.4.*",
-        "symfony/validator": "5.4.*",
-        "symfony/yaml": "5.4.*"
+        "symfony/options-resolver": "6.4.*",
+        "symfony/password-hasher": "6.4.*",
+        "symfony/property-access": "6.4.*",
+        "symfony/property-info": "6.4.*",
+        "symfony/runtime": "6.4.*",
+        "symfony/security-bundle": "6.4.*",
+        "symfony/serializer": "6.4.*",
+        "symfony/validator": "6.4.*",
+        "symfony/yaml": "6.4.*"
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^3.3",
         "kwn/number-to-words": "^2.6",
         "liip/test-fixtures-bundle": "^2.0.0",
         "phpunit/phpunit": "^9.5",
-        "symfony/browser-kit": "5.4.*",
+        "symfony/browser-kit": "6.4.*",
         "symfony/maker-bundle": "^1.14",
-        "symfony/phpunit-bridge": "^5.2"
+        "symfony/phpunit-bridge": "6.4.*"
     },
     "config": {
         "preferred-install": {
@@ -94,7 +94,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": true,
-            "require": "5.4.*"
+            "require": "6.4.*"
         }
     }
 }
