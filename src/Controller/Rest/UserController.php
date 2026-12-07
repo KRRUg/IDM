@@ -6,6 +6,7 @@ use App\Entity\Clan;
 use App\Entity\User;
 use App\Entity\UserClan;
 use App\Repository\UserRepository;
+use App\Request\MapRequestBody;
 use App\Serializer\UserClanNormalizer;
 use App\Service\UserService;
 use App\Transfer\AuthObject;
@@ -22,8 +23,8 @@ use FOS\RestBundle\View\View;
 use Nelmio\ApiDocBundle\Annotation\Model;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use OpenApi\Annotations as OA;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -77,9 +78,10 @@ class UserController extends AbstractFOSRestController
      */
     #[Rest\Get('/{uuid}', requirements: ['uuid' => '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'])]
     #[Rest\QueryParam(name: 'depth', requirements: '\d+', default: 2, allowBlank: false)]
-    #[ParamConverter('user', options: ['mapping' => ['uuid' => 'uuid']])]
-    public function getUserAction(User $user, ParamFetcher $fetcher): Response
-    {
+    public function getUserAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] User $user,
+        ParamFetcher $fetcher,
+    ): Response {
         $depth = intval($fetcher->get('depth'));
         $view = $this->view($user);
         $view->getContext()->setAttribute(UserClanNormalizer::DEPTH, $depth);
@@ -117,10 +119,10 @@ class UserController extends AbstractFOSRestController
      * @OA\Tag(name="User")
      */
     #[Rest\Patch('/{uuid}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('user', class: 'App\Entity\User')]
-    #[ParamConverter('update', options: ['deserializationContext' => ['allow_extra_attributes' => false], 'validator' => ['groups' => ['Transfer', 'Unique']], 'attribute_to_populate' => 'user'], converter: 'fos_rest.request_body')]
-    public function editUserAction(User $update, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function editUserAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false], validationGroups: ['Transfer', 'Unique'], populate: new MapEntity(mapping: ['uuid' => 'uuid']))] User $update,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidationErrors($validationErrors)) {
             return $this->handleView($view);
         }
@@ -157,9 +159,10 @@ class UserController extends AbstractFOSRestController
      * @OA\Tag(name="User")
      */
     #[Rest\Post('')]
-    #[ParamConverter('new', options: ['deserializationContext' => ['allow_extra_attributes' => false], 'validator' => ['groups' => ['Transfer', 'Create', 'Unique']]], converter: 'fos_rest.request_body')]
-    public function createUserAction(User $new, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function createUserAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false], validationGroups: ['Transfer', 'Create', 'Unique'])] User $new,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         // Known issue: if the emailConfirmed field is set and null, 400 is returned
         // This is the case although User::emailConfirmed is of type ?bool, because doctrine-bridge's DoctrineExtractor
         // (https://symfony.com/doc/current/components/property_info.html#doctrineextractor) uses the doctrine attributes.
@@ -189,9 +192,10 @@ class UserController extends AbstractFOSRestController
      * Supports searching via UUID
      */
     #[Rest\Post('/search')]
-    #[ParamConverter('search', options: ['deserializationContext' => ['allow_extra_attributes' => false]], converter: 'fos_rest.request_body')]
-    public function postUsersearchAction(Search $search, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function postUsersearchAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false])] Search $search,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidationErrors($validationErrors)) {
             return $this->handleView($view);
         }
@@ -225,9 +229,10 @@ class UserController extends AbstractFOSRestController
      * @OA\Tag(name="Authorization")
      */
     #[Rest\Post('/authorize')]
-    #[ParamConverter('auth', options: ['deserializationContext' => ['allow_extra_attributes' => false]], converter: 'fos_rest.request_body')]
-    public function postAuthorizeAction(AuthObject $auth, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function postAuthorizeAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false])] AuthObject $auth,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidationErrors($validationErrors)) {
             return $this->handleView($view);
         }
@@ -250,9 +255,10 @@ class UserController extends AbstractFOSRestController
      * Post a Bulk Request object to get a response object.
      */
     #[Rest\Post('/bulk')]
-    #[ParamConverter('bulk', options: ['deserializationContext' => ['allow_extra_attributes' => false]], converter: 'fos_rest.request_body')]
-    public function postBulkRequestAction(Bulk $bulk, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function postBulkRequestAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false])] Bulk $bulk,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidationErrors($validationErrors)) {
             return $this->handleView($view);
         }
@@ -319,9 +325,10 @@ class UserController extends AbstractFOSRestController
      */
     #[Rest\Get('/{uuid}/clans', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
     #[Rest\QueryParam(name: 'depth', requirements: '\d+', default: 1, allowBlank: false)]
-    #[ParamConverter('user', options: ['mapping' => ['uuid' => 'uuid']])]
-    public function getMemberAction(User $user, ParamFetcher $fetcher): Response
-    {
+    public function getMemberAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] User $user,
+        ParamFetcher $fetcher,
+    ): Response {
         $result = [];
         foreach ($user->getClans() as $userClan) {
             $result[] = $userClan->getClan();
@@ -336,10 +343,10 @@ class UserController extends AbstractFOSRestController
      * Gets a Clan from a User.
      */
     #[Rest\Get('/{uuid}/clans/{clan}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', 'clan' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('user', options: ['mapping' => ['uuid' => 'uuid']])]
-    #[ParamConverter('clan', options: ['mapping' => ['clan' => 'uuid']])]
-    public function getClanOfMemberAction(User $user, Clan $clan): RedirectResponse|Response
-    {
+    public function getClanOfMemberAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] User $user,
+        #[MapEntity(mapping: ['clan' => 'uuid'])] Clan $clan,
+    ): RedirectResponse|Response {
         $clan_ids = $user->getClans()->map(fn (UserClan $uc) => $uc->getClan()->getUuid())->toArray();
         if (!in_array($clan->getUuid(), $clan_ids)) {
             return $this->handleView($this->view(Error::withMessage('User not in clan'), Response::HTTP_NOT_FOUND));

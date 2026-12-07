@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Entity\UserClan;
 use App\Repository\ClanRepository;
 use App\Repository\UserRepository;
+use App\Request\MapRequestBody;
 use App\Serializer\UserClanNormalizer;
 use App\Service\ClanService;
 use App\Transfer\AuthObject;
@@ -23,8 +24,8 @@ use FOS\RestBundle\View\View;
 use Nelmio\ApiDocBundle\Annotation\Model;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use OpenApi\Annotations as OA;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -78,9 +79,10 @@ class ClanController extends AbstractFOSRestController
      */
     #[Rest\Get('/{uuid}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
     #[Rest\QueryParam(name: 'depth', requirements: '\d+', default: 2, allowBlank: false)]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    public function getClanAction(Clan $clan, ParamFetcher $fetcher): Response
-    {
+    public function getClanAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        ParamFetcher $fetcher,
+    ): Response {
         $depth = intval($fetcher->get('depth'));
         $view = $this->view($clan);
         $view->getContext()->setAttribute(UserClanNormalizer::DEPTH, $depth);
@@ -111,9 +113,10 @@ class ClanController extends AbstractFOSRestController
      * @OA\Tag(name="Clan")
      */
     #[Rest\Post('')]
-    #[ParamConverter('new', options: ['deserializationContext' => ['allow_extra_attributes' => false], 'validator' => ['groups' => ['Transfer', 'Create', 'Unique']]], converter: 'fos_rest.request_body')]
-    public function createClanAction(Clan $new, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function createClanAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false], validationGroups: ['Transfer', 'Create', 'Unique'])] Clan $new,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if (count($validationErrors) > 0) {
             $error = $validationErrors[0];
             if ($error->getConstraint() instanceof UniqueEntity) {
@@ -167,10 +170,10 @@ class ClanController extends AbstractFOSRestController
      * @OA\Tag(name="Clan")
      */
     #[Rest\Patch('/{uuid}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('clan', class: 'App\Entity\Clan')]
-    #[ParamConverter('update', options: ['deserializationContext' => ['allow_extra_attributes' => false], 'validator' => ['groups' => ['Transfer', 'Unique']], 'attribute_to_populate' => 'clan'], converter: 'fos_rest.request_body')]
-    public function editClanAction(Clan $update, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function editClanAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false], validationGroups: ['Transfer', 'Unique'], populate: new MapEntity(mapping: ['uuid' => 'uuid']))] Clan $update,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidiationErrors($validationErrors)) {
             return $this->handleView($view);
         }
@@ -190,10 +193,10 @@ class ClanController extends AbstractFOSRestController
     /**
      * Delete a Clan.
      */
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
     #[Rest\Delete('/{uuid}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    public function removeClanAction(Clan $clan): Response
-    {
+    public function removeClanAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+    ): Response {
         $this->em->remove($clan);
         $this->em->flush();
 
@@ -258,10 +261,11 @@ class ClanController extends AbstractFOSRestController
      * Adds a User to a Clan.
      */
     #[Rest\Post('/{uuid}/users', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    #[ParamConverter('user_uuid', converter: 'fos_rest.request_body')]
-    public function addMemberAction(Clan $clan, UuidObject $user_uuid, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function addMemberAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        #[MapRequestBody] UuidObject $user_uuid,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidiationErrors($validationErrors)) {
             return $this->handleView($view);
         }
@@ -286,10 +290,11 @@ class ClanController extends AbstractFOSRestController
      * Adds a User to a Clan.
      */
     #[Rest\Post('/{uuid}/admins', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    #[ParamConverter('user_uuid', converter: 'fos_rest.request_body')]
-    public function addAdminAction(Clan $clan, UuidObject $user_uuid, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function addAdminAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        #[MapRequestBody] UuidObject $user_uuid,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidiationErrors($validationErrors)) {
             return $this->handleView($view);
         }
@@ -315,9 +320,10 @@ class ClanController extends AbstractFOSRestController
      */
     #[Rest\Get('/{uuid}/users', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
     #[Rest\QueryParam(name: 'depth', requirements: '\d+', default: 1, allowBlank: false)]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    public function getMemberAction(Clan $clan, ParamFetcher $fetcher): Response
-    {
+    public function getMemberAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        ParamFetcher $fetcher,
+    ): Response {
         $result = [];
         foreach ($clan->getUsers() as $userClan) {
             $result[] = $userClan->getUser();
@@ -334,9 +340,10 @@ class ClanController extends AbstractFOSRestController
      */
     #[Rest\Get('/{uuid}/admins', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
     #[Rest\QueryParam(name: 'depth', requirements: '\d+', default: 1, allowBlank: false)]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    public function getAdminAction(Clan $clan, ParamFetcher $fetcher): Response
-    {
+    public function getAdminAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        ParamFetcher $fetcher,
+    ): Response {
         $result = [];
         foreach ($clan->getUsers() as $userClan) {
             if ($userClan->getAdmin()) {
@@ -354,10 +361,10 @@ class ClanController extends AbstractFOSRestController
      * Removes a User from a Clan.
      */
     #[Rest\Delete('/{uuid}/users/{user}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', 'user' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    #[ParamConverter('user', options: ['mapping' => ['user' => 'uuid']])]
-    public function removeMemberAction(Clan $clan, User $user): Response
-    {
+    public function removeMemberAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        #[MapEntity(mapping: ['user' => 'uuid'])] User $user,
+    ): Response {
         if ($this->UserLeave($clan, $user)) {
             $view = $this->view(null, Response::HTTP_NO_CONTENT);
         } else {
@@ -371,10 +378,10 @@ class ClanController extends AbstractFOSRestController
      * Removes an Admin from a Clan.
      */
     #[Rest\Delete('/{uuid}/admins/{user}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', 'user' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    #[ParamConverter('user', options: ['mapping' => ['user' => 'uuid']])]
-    public function removeAdminAction(Clan $clan, User $user): Response
-    {
+    public function removeAdminAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        #[MapEntity(mapping: ['user' => 'uuid'])] User $user,
+    ): Response {
         if ($this->UserSetAdmin($clan, $user, false)) {
             $view = $this->view(null, Response::HTTP_NO_CONTENT);
         } else {
@@ -388,10 +395,10 @@ class ClanController extends AbstractFOSRestController
      * Gets a User from a Clan.
      */
     #[Rest\Get('/{uuid}/users/{user}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', 'user' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    #[ParamConverter('user', options: ['mapping' => ['user' => 'uuid']])]
-    public function getMemberOfClanAction(Clan $clan, User $user): RedirectResponse|Response
-    {
+    public function getMemberOfClanAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        #[MapEntity(mapping: ['user' => 'uuid'])] User $user,
+    ): RedirectResponse|Response {
         $user_ids = $clan->getUsers()
             ->map(fn (UserClan $uc) => $uc->getUser()->getUuid())
             ->toArray();
@@ -406,10 +413,10 @@ class ClanController extends AbstractFOSRestController
      * Gets a User from a Clan.
      */
     #[Rest\Get('/{uuid}/admins/{user}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', 'user' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
-    #[ParamConverter('clan', options: ['mapping' => ['uuid' => 'uuid']])]
-    #[ParamConverter('user', options: ['mapping' => ['user' => 'uuid']])]
-    public function getAdminOfClanAction(Clan $clan, User $user): RedirectResponse|Response
-    {
+    public function getAdminOfClanAction(
+        #[MapEntity(mapping: ['uuid' => 'uuid'])] Clan $clan,
+        #[MapEntity(mapping: ['user' => 'uuid'])] User $user,
+    ): RedirectResponse|Response {
         $user_ids = $clan->getUsers()
             ->filter(fn (UserClan $uc) => $uc->getAdmin())
             ->map(fn (UserClan $uc) => $uc->getUser()->getUuid())
@@ -502,9 +509,10 @@ class ClanController extends AbstractFOSRestController
      * @OA\Tag(name="Authorization")
      */
     #[Rest\Post('/authorize')]
-    #[ParamConverter('auth', options: ['deserializationContext' => ['allow_extra_attributes' => false]], converter: 'fos_rest.request_body')]
-    public function postAuthorizeAction(AuthObject $auth, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function postAuthorizeAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false])] AuthObject $auth,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidiationErrors($validationErrors)) {
             return $this->handleView($view);
         }
@@ -542,9 +550,10 @@ class ClanController extends AbstractFOSRestController
      * )
      */
     #[Rest\Post('/bulk')]
-    #[ParamConverter('bulk', options: ['deserializationContext' => ['allow_extra_attributes' => false]], converter: 'fos_rest.request_body')]
-    public function postBulkRequestAction(Bulk $bulk, ConstraintViolationListInterface $validationErrors): Response
-    {
+    public function postBulkRequestAction(
+        #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false])] Bulk $bulk,
+        ConstraintViolationListInterface $validationErrors,
+    ): Response {
         if ($view = $this->handleValidiationErrors($validationErrors)) {
             return $this->handleView($view);
         }

@@ -20,8 +20,8 @@ doctrine:
                 prefix: 'App\Entity'
                 alias: App
         controller_resolver:
-            # Entities are still resolved by SensioFrameworkExtraBundle's ParamConverter
-            auto_mapping: true
+            # entities in controller arguments are mapped explicitly with #[MapEntity]
+            auto_mapping: false
         filters:
             userFilter:
                 class: App\Filter\UserFilter
