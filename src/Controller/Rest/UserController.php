@@ -23,7 +23,7 @@ use FOS\RestBundle\View\View;
 use Nelmio\ApiDocBundle\Annotation\Model;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
-use OpenApi\Annotations as OA;
+use OpenApi\Attributes as OA;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -57,25 +57,11 @@ class UserController extends AbstractFOSRestController
 
     /**
      * Gets a User object.
-     *
-     * @OA\Response(
-     *     response=200,
-     *     description="Returns the User",
-     *     @OA\Schema(type="object", ref=@Model(type=\App\Entity\User::class, groups={"read"}))
-     * )
-     * @OA\Response(
-     *     response=404,
-     *     description="Returns if the user does not exitst"
-     * )
-     * @OA\Parameter(
-     *     name="uuid",
-     *     in="path",
-     *     description="the UUID of the user to query",
-     *     required=true,
-     *     @OA\Schema(type="string", format="uuid")
-     * )
-     * @OA\Tag(name="User")
      */
+    #[OA\Response(response: 200, description: 'Returns the User', content: new Model(type: User::class, groups: ['read']))]
+    #[OA\Response(response: 404, description: 'Returns if the user does not exitst')]
+    #[OA\Parameter(name: 'uuid', in: 'path', description: 'the UUID of the user to query', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
+    #[OA\Tag(name: 'User')]
     #[Rest\Get('/{uuid}', requirements: ['uuid' => '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'])]
     #[Rest\QueryParam(name: 'depth', requirements: '\d+', default: 2, allowBlank: false)]
     public function getUserAction(
@@ -91,33 +77,13 @@ class UserController extends AbstractFOSRestController
 
     /**
      * Edits a User.
-     *
-     * @OA\Response(
-     *     response=200,
-     *     description="The edited user",
-     *     @OA\Schema(type="object", ref=@Model(type=\App\Entity\User::class, groups={"read"}))
-     * )
-     * @OA\Response(
-     *     response=404,
-     *     description="Returns if the user does not exitst"
-     * )
-     * @OA\Response(
-     *     response=400,
-     *     description="Returns if the body was invalid"
-     * )
-     * @OA\Parameter(
-     *     name="uuid",
-     *     in="path",
-     *     description="the UUID of the user to modify",
-     *     required=true,
-     *     @OA\Schema(type="string", format="uuid")     * )
-     * @OA\RequestBody(
-     *     description="the updated user field as JSON",
-     *     required=true,
-     *     @OA\Schema(type="object", format="application/json", ref=@Model(type=\App\Entity\User::class, groups={"write"}))
-     * )
-     * @OA\Tag(name="User")
      */
+    #[OA\Response(response: 200, description: 'The edited user', content: new Model(type: User::class, groups: ['read']))]
+    #[OA\Response(response: 404, description: 'Returns if the user does not exitst')]
+    #[OA\Response(response: 400, description: 'Returns if the body was invalid')]
+    #[OA\Parameter(name: 'uuid', in: 'path', description: 'the UUID of the user to modify', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
+    #[OA\RequestBody(description: 'the updated user field as JSON', required: true, content: new Model(type: User::class, groups: ['write']))]
+    #[OA\Tag(name: 'User')]
     #[Rest\Patch('/{uuid}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
     public function editUserAction(
         #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false], validationGroups: ['Transfer', 'Unique'], populate: new MapEntity(mapping: ['uuid' => 'uuid']))] User $update,
@@ -141,23 +107,11 @@ class UserController extends AbstractFOSRestController
 
     /**
      * Creates a User.
-     *
-     * @OA\Response(
-     *     response=201,
-     *     description="The created user",
-     *     @OA\Schema(type="object", ref=@Model(type=\App\Entity\User::class, groups={"read"}))
-     * )
-     * @OA\Response(
-     *     response=400,
-     *     description="Returns if the body was invalid"
-     * )
-     * @OA\RequestBody(
-     *     description="the updated user field as JSON",
-     *     required=true,
-     *     @OA\Schema(type="object", format="application/json", ref=@Model(type=\App\Entity\User::class, groups={"write"}))
-     * )
-     * @OA\Tag(name="User")
      */
+    #[OA\Response(response: 201, description: 'The created user', content: new Model(type: User::class, groups: ['read']))]
+    #[OA\Response(response: 400, description: 'Returns if the body was invalid')]
+    #[OA\RequestBody(description: 'the updated user field as JSON', required: true, content: new Model(type: User::class, groups: ['write']))]
+    #[OA\Tag(name: 'User')]
     #[Rest\Post('')]
     public function createUserAction(
         #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false], validationGroups: ['Transfer', 'Create', 'Unique'])] User $new,
@@ -211,23 +165,11 @@ class UserController extends AbstractFOSRestController
      * Checks if the User is allowed to Login.
      *
      * Checks Username/Password against the Database and returns the user if credentials are valid
-     *
-     * @OA\Response(
-     *     response=200,
-     *     description="Returns the User",
-     *     @OA\Schema(type="object", ref=@Model(type=\App\Entity\User::class, groups={"read"}))
-     * )
-     * @OA\Response(
-     *     response=404,
-     *     description="Returns if no EMail and/or Password could be found"
-     * )
-     * @OA\RequestBody(
-     *     description="credentials as JSON",
-     *     required=true,
-     *     @OA\Schema(type="object", format="application/json", ref=@Model(type=\App\Transfer\AuthObject::class))
-     * )
-     * @OA\Tag(name="Authorization")
      */
+    #[OA\Response(response: 200, description: 'Returns the User', content: new Model(type: User::class, groups: ['read']))]
+    #[OA\Response(response: 404, description: 'Returns if no EMail and/or Password could be found')]
+    #[OA\RequestBody(description: 'credentials as JSON', required: true, content: new Model(type: AuthObject::class))]
+    #[OA\Tag(name: 'Authorization')]
     #[Rest\Post('/authorize')]
     public function postAuthorizeAction(
         #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false])] AuthObject $auth,

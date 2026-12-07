@@ -24,7 +24,7 @@ use FOS\RestBundle\View\View;
 use Nelmio\ApiDocBundle\Annotation\Model;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
-use OpenApi\Annotations as OA;
+use OpenApi\Attributes as OA;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -58,25 +58,11 @@ class ClanController extends AbstractFOSRestController
 
     /**
      * Returns a single Clan object.
-     *
-     * @OA\Response(
-     *     response=200,
-     *     description="Returns the Clan",
-     *     @OA\Schema(type="object", ref=@Model(type=\App\Entity\Clan::class, groups={"read"}))
-     * )
-     * @OA\Response(
-     *     response=404,
-     *     description="Returns if the clan does not exitst"
-     * )
-     * @OA\Parameter(
-     *     name="uuid",
-     *     in="path",
-     *     description="the UUID of the clan to query",
-     *     required=true,
-     *     @OA\Schema(type="string", format="uuid")
-     * )
-     * @OA\Tag(name="Clan")
      */
+    #[OA\Response(response: 200, description: 'Returns the Clan', content: new Model(type: Clan::class, groups: ['read']))]
+    #[OA\Response(response: 404, description: 'Returns if the clan does not exitst')]
+    #[OA\Parameter(name: 'uuid', in: 'path', description: 'the UUID of the clan to query', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
+    #[OA\Tag(name: 'Clan')]
     #[Rest\Get('/{uuid}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
     #[Rest\QueryParam(name: 'depth', requirements: '\d+', default: 2, allowBlank: false)]
     public function getClanAction(
@@ -92,26 +78,12 @@ class ClanController extends AbstractFOSRestController
 
     /**
      * Creates a Clan.
-     *
-     * @OA\Response(
-     *     response=201,
-     *     description="The edited clan",
-     * )
-     * @OA\Response(
-     *     response=400,
-     *     description="Returns if the body was invalid"
-     * )
-     * @OA\Response(
-     *     response=409,
-     *     description="Returns if the body was invalid"
-     * )
-     * @OA\RequestBody(
-     *     description="the updated clan field as JSON",
-     *     required=true,
-     *     @OA\Schema(type="object", format="application/json", ref=@Model(type=\App\Entity\Clan::class, groups={"write"}))
-     * )
-     * @OA\Tag(name="Clan")
      */
+    #[OA\Response(response: 201, description: 'The edited clan')]
+    #[OA\Response(response: 400, description: 'Returns if the body was invalid')]
+    #[OA\Response(response: 409, description: 'Returns if the body was invalid')]
+    #[OA\RequestBody(description: 'the updated clan field as JSON', required: true, content: new Model(type: Clan::class, groups: ['write']))]
+    #[OA\Tag(name: 'Clan')]
     #[Rest\Post('')]
     public function createClanAction(
         #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false], validationGroups: ['Transfer', 'Create', 'Unique'])] Clan $new,
@@ -141,34 +113,13 @@ class ClanController extends AbstractFOSRestController
 
     /**
      * Edits a clan.
-     *
-     * @OA\Response(
-     *     response=200,
-     *     description="The edited clan",
-     *     @OA\Schema(type="object", ref=@Model(type=\App\Entity\Clan::class, groups={"read"}))
-     * )
-     * @OA\Response(
-     *     response=404,
-     *     description="Returns if the clan does not exitst"
-     * )
-     * @OA\Response(
-     *     response=400,
-     *     description="Returns if the body was invalid"
-     * )
-     * @OA\Parameter(
-     *     name="uuid",
-     *     in="path",
-     *     description="the UUID of the clan to modify",
-     *     required=true,
-     *     @OA\Schema(type="string", format="uuid")
-     * )
-     * @OA\RequestBody(
-     *     description="the updated clan field as JSON",
-     *     required=true,
-     *     @OA\Schema(type="object", format="application/json", ref=@Model(type=\App\Entity\Clan::class, groups={"write"}))
-     * )
-     * @OA\Tag(name="Clan")
      */
+    #[OA\Response(response: 200, description: 'The edited clan', content: new Model(type: Clan::class, groups: ['read']))]
+    #[OA\Response(response: 404, description: 'Returns if the clan does not exitst')]
+    #[OA\Response(response: 400, description: 'Returns if the body was invalid')]
+    #[OA\Parameter(name: 'uuid', in: 'path', description: 'the UUID of the clan to modify', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
+    #[OA\RequestBody(description: 'the updated clan field as JSON', required: true, content: new Model(type: Clan::class, groups: ['write']))]
+    #[OA\Tag(name: 'Clan')]
     #[Rest\Patch('/{uuid}', requirements: ['uuid' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'])]
     public function editClanAction(
         #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false], validationGroups: ['Transfer', 'Unique'], populate: new MapEntity(mapping: ['uuid' => 'uuid']))] Clan $update,
@@ -491,23 +442,11 @@ class ClanController extends AbstractFOSRestController
      * Checks if the Clan credentials are correct.
      *
      * Checks Username/Password against the Database and returns the user if credentials are valid
-     *
-     * @OA\Response(
-     *     response=200,
-     *     description="Returns the Clan",
-     *     @OA\Schema(type="object", ref=@Model(type=\App\Entity\Clan::class, groups={"read"}))
-     * )
-     * @OA\Response(
-     *     response=404,
-     *     description="Returns if no Name and/or Password could be found"
-     * )
-     * @OA\RequestBody(
-     *     description="credentials as JSON",
-     *     required=true,
-     *     @OA\Schema(type="object", format="application/json", ref=@Model(type=\App\Transfer\AuthObject::class))
-     * )
-     * @OA\Tag(name="Authorization")
      */
+    #[OA\Response(response: 200, description: 'Returns the Clan', content: new Model(type: Clan::class, groups: ['read']))]
+    #[OA\Response(response: 404, description: 'Returns if no Name and/or Password could be found')]
+    #[OA\RequestBody(description: 'credentials as JSON', required: true, content: new Model(type: AuthObject::class))]
+    #[OA\Tag(name: 'Authorization')]
     #[Rest\Post('/authorize')]
     public function postAuthorizeAction(
         #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false])] AuthObject $auth,
@@ -533,22 +472,10 @@ class ClanController extends AbstractFOSRestController
      * Requests multiple clans by their uuids.
      *
      * Post a Bulk Request object to get a response object.
-     *
-     * @OA\Response(
-     *     response=200,
-     *     description="Returns the requested Clans",
-     *     @OA\Schema(type="array", ref=@Model(type=\App\Entity\Clan::class, groups={"read"}))
-     * )
-     * @OA\Response(
-     *     response=400,
-     *     description="Returns the request was malformated"
-     * )
-     * @OA\RequestBody(
-     *     description="JSON array of clan UUIDs",
-     *     required=true,
-     *     @OA\Schema(type="object", format="application/json", ref=@Model(type=\App\Transfer\Bulk::class))
-     * )
      */
+    #[OA\Response(response: 200, description: 'Returns the requested Clans', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: new Model(type: Clan::class, groups: ['read']))))]
+    #[OA\Response(response: 400, description: 'Returns the request was malformated')]
+    #[OA\RequestBody(description: 'JSON array of clan UUIDs', required: true, content: new Model(type: Bulk::class))]
     #[Rest\Post('/bulk')]
     public function postBulkRequestAction(
         #[MapRequestBody(deserializationContext: ['allow_extra_attributes' => false])] Bulk $bulk,
