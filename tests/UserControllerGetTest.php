@@ -238,4 +238,27 @@ class UserControllerGetTest extends AbstractControllerTest
         $this->assertIsArray($items);
         $this->assertEmpty($items);
     }
+
+    public function testUserGetClanRedirectsToClan()
+    {
+        $uuid = Uuid::fromInteger(1)->toString();
+        $clan = Uuid::fromInteger(1001)->toString();
+        $this->client->request('GET', '/api/users/' . $uuid . '/clans/' . $clan);
+
+        $response = $this->client->getResponse();
+        $this->assertEquals(Response::HTTP_FOUND, $response->getStatusCode());
+        $this->assertStringEndsWith('/api/clans/' . $clan, $response->headers->get('Location'));
+    }
+
+    public function testUserGetClanFailNotMember()
+    {
+        $uuid = Uuid::fromInteger(1)->toString();
+        $clan = Uuid::fromInteger(1002)->toString();
+        $this->client->request('GET', '/api/users/' . $uuid . '/clans/' . $clan);
+
+        $response = $this->client->getResponse();
+        $this->assertEquals(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+        $this->assertEquals("application/json", $response->headers->get('Content-Type'));
+        $this->assertJson($response->getContent());
+    }
 }
