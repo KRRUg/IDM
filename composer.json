@@ -7,43 +7,43 @@
         "ext-iconv": "*",
         "ext-json": "*",
         "ext-xml": "*",
-        "babdev/pagerfanta-bundle": "^3.6",
+        "babdev/pagerfanta-bundle": "^4.0",
         "doctrine/common": "^3",
         "doctrine/doctrine-bundle": "^2.7",
         "doctrine/doctrine-migrations-bundle": "^3.2",
         "doctrine/orm": "^2.13",
         "friendsofsymfony/rest-bundle": "^3.4",
-        "nelmio/api-doc-bundle": "^4.10",
-        "pagerfanta/doctrine-orm-adapter": "^3.6",
+        "nelmio/api-doc-bundle": "^5.0",
+        "pagerfanta/doctrine-orm-adapter": "^4.0",
         "phpdocumentor/reflection-docblock": "^5.3",
-        "ramsey/uuid-doctrine": "^1.6",
-        "sentry/sentry-symfony": "^4.4",
-        "symfony/asset": "6.4.*",
-        "symfony/console": "6.4.*",
-        "symfony/dotenv": "6.4.*",
+        "ramsey/uuid-doctrine": "^2.0",
+        "sentry/sentry-symfony": "^5.0",
+        "symfony/asset": "7.4.*",
+        "symfony/console": "7.4.*",
+        "symfony/dotenv": "7.4.*",
         "symfony/flex": "^2.1",
-        "symfony/framework-bundle": "6.4.*",
-        "symfony/intl": "6.4.*",
-        "symfony/mailer": "6.4.*",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/intl": "7.4.*",
+        "symfony/mailer": "7.4.*",
         "symfony/monolog-bundle": "^3.6",
-        "symfony/options-resolver": "6.4.*",
-        "symfony/password-hasher": "6.4.*",
-        "symfony/property-access": "6.4.*",
-        "symfony/property-info": "6.4.*",
-        "symfony/runtime": "6.4.*",
-        "symfony/security-bundle": "6.4.*",
-        "symfony/serializer": "6.4.*",
-        "symfony/validator": "6.4.*",
-        "symfony/yaml": "6.4.*"
+        "symfony/options-resolver": "7.4.*",
+        "symfony/password-hasher": "7.4.*",
+        "symfony/property-access": "7.4.*",
+        "symfony/property-info": "7.4.*",
+        "symfony/runtime": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
+        "symfony/serializer": "7.4.*",
+        "symfony/validator": "7.4.*",
+        "symfony/yaml": "7.4.*"
     },
     "require-dev": {
-        "doctrine/doctrine-fixtures-bundle": "^3.3",
+        "doctrine/doctrine-fixtures-bundle": "^3.6",
         "kwn/number-to-words": "^2.6",
-        "liip/test-fixtures-bundle": "^2.0.0",
+        "liip/test-fixtures-bundle": "^3.0",
         "phpunit/phpunit": "^9.5",
-        "symfony/browser-kit": "6.4.*",
+        "symfony/browser-kit": "7.4.*",
         "symfony/maker-bundle": "^1.14",
-        "symfony/phpunit-bridge": "6.4.*"
+        "symfony/phpunit-bridge": "7.4.*"
     },
     "config": {
         "preferred-install": {
@@ -92,7 +92,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": true,
-            "require": "6.4.*"
+            "require": "7.4.*"
         }
     }
 }

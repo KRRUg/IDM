@@ -51,9 +51,11 @@ class ApiUser implements UserInterface
     /**
      * @see UserInterface
      */
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
-        // If you store any temporary, sensitive data on the user, clear it here
+        // Nothing to erase: ApiUser holds no plain credentials.
+        // Required by UserInterface until Symfony 8, marked #[\Deprecated] so Symfony 7.3+ no longer calls it.
     }
 
     /**
