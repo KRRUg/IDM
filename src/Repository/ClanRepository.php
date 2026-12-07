@@ -42,8 +42,7 @@ class ClanRepository extends ServiceEntityRepository
         foreach ($criteria as $k => $v) {
             $qb->andWhere($qb->expr()->eq("LOWER(c.{$k})", "LOWER(:{$k})"));
         }
-        $qb
-            ->setParameters($criteria)
+        $this->bindParameters($qb, $criteria)
             ->setMaxResults(1);
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -66,7 +65,7 @@ class ClanRepository extends ServiceEntityRepository
         foreach ($criteria as $k => $v) {
             $qb->andWhere($qb->expr()->eq("LOWER(c.{$k})", "LOWER(:{$k})"));
         }
-        $qb->setParameters($criteria);
+        $this->bindParameters($qb, $criteria);
 
         return $qb->getQuery()->getResult();
     }
@@ -105,7 +104,7 @@ class ClanRepository extends ServiceEntityRepository
             $qb->orderBy('c.name');
         } else {
             foreach ($sort as $s => $d) {
-                $qb->addOrderBy('c.'.$s, $d);
+                $qb->addOrderBy('c.'.$s, $this->sortDirection($d));
             }
         }
 
@@ -158,15 +157,14 @@ class ClanRepository extends ServiceEntityRepository
             }
         }
 
-        $qb
-            ->andWhere($qb->expr()->andX(...$criteria))
-            ->setParameters($parameter);
+        $qb->andWhere($qb->expr()->andX(...$criteria));
+        $this->bindParameters($qb, $parameter);
 
         if (empty($sort)) {
             $qb->orderBy('c.name');
         } else {
             foreach ($sort as $field => $dir) {
-                $qb->addOrderBy('c.'.$field, $dir);
+                $qb->addOrderBy('c.'.$field, $this->sortDirection($dir));
             }
         }
 

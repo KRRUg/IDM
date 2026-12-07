@@ -43,8 +43,7 @@ class UserRepository extends ServiceEntityRepository
         foreach ($criteria as $k => $v) {
             $qb->andWhere($qb->expr()->eq("LOWER(u.{$k})", "LOWER(:{$k})"));
         }
-        $qb
-            ->setParameters($criteria)
+        $this->bindParameters($qb, $criteria)
             ->setMaxResults(1);
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -67,7 +66,7 @@ class UserRepository extends ServiceEntityRepository
         foreach ($criteria as $k => $v) {
             $qb->andWhere($qb->expr()->eq("LOWER(u.{$k})", "LOWER(:{$k})"));
         }
-        $qb->setParameters($criteria);
+        $this->bindParameters($qb, $criteria);
 
         return $qb->getQuery()->getResult();
     }
@@ -131,7 +130,7 @@ class UserRepository extends ServiceEntityRepository
             $qb->orderBy('u.nickname');
         } else {
             foreach ($sort as $s => $d) {
-                $qb->addOrderBy('u.'.$s, $d);
+                $qb->addOrderBy('u.'.$s, $this->sortDirection($d));
             }
         }
 
@@ -187,15 +186,14 @@ class UserRepository extends ServiceEntityRepository
             }
         }
 
-        $qb
-            ->andWhere($qb->expr()->andX(...$criteria))
-            ->setParameters($parameter);
+        $qb->andWhere($qb->expr()->andX(...$criteria));
+        $this->bindParameters($qb, $parameter);
 
         if (empty($sort)) {
             $qb->orderBy('u.nickname');
         } else {
             foreach ($sort as $field => $dir) {
-                $qb->addOrderBy('u.'.$field, $dir);
+                $qb->addOrderBy('u.'.$field, $this->sortDirection($dir));
             }
         }
 

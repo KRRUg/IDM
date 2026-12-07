@@ -6,15 +6,17 @@ doctrine:
         # either here or in the DATABASE_URL env var (see .env file)
         #server_version: '16'
 
-        use_savepoints: true
     orm:
         #ONLY ENABLE FOR QUERY PROFILING!!!!!
         #profiling_collect_backtrace: true
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true
-        report_fields_where_declared: true
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        # ORM 3 maps GeneratedValue(AUTO) to IDENTITY on PostgreSQL. The existing tables use sequences (gamer_id_seq, ...),
+        # switching would need a data migration of the id columns.
+        identity_generation_preferences:
+            Doctrine\DBAL\Platforms\PostgreSQLPlatform: sequence
         auto_mapping: true
         mappings:
             App:
