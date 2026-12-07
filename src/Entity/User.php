@@ -71,7 +71,7 @@ class User
     private ?DateTimeInterface $birthdate = null;
 
     #[ORM\Column(type: 'string', length: 1, nullable: true)]
-    #[Assert\Choice(['m', 'f', 'x'], groups: ['Default', 'Transfer'])]
+    #[Assert\Choice(choices: ['m', 'f', 'x'], groups: ['Default', 'Transfer'])]
     #[Groups(['read', 'write'])]
     private ?string $gender = null;
 
@@ -114,7 +114,7 @@ class User
     private ?string $phone = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    #[Assert\Url(groups: ['Default', 'Transfer'])]
+    #[Assert\Url(requireTld: false, groups: ['Default', 'Transfer'])]
     #[Assert\Length(max: 255, maxMessage: 'The {{ field }} cannot be longer than {{ limit }} characters', groups: ['Default', 'Transfer', 'Create'])]
     #[Groups(['read', 'write'])]
     private ?string $website = null;

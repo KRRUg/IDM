@@ -255,4 +255,24 @@ JSON;
         $this->assertEquals("application/json", $response->headers->get('Content-Type'));
         $this->assertJson($response->getContent(), "No valid JSON returned.");
     }
+
+    public function testUserUpdateEmptyObjectKeepsValues()
+    {
+        $uuid = Uuid::fromInteger(1)->toString();
+        $this->client->request('GET', '/api/users/' . $uuid);
+        $before = json_decode($this->client->getResponse()->getContent(), true);
+
+        // the body is merged into the existing user, so an empty object changes nothing
+        $this->client->request('PATCH', '/api/users/' . $uuid, [], [], ['CONTENT_TYPE' => 'application/json'], '{}');
+        $response = $this->client->getResponse();
+        $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
+        $this->assertEquals("application/json", $response->headers->get('Content-Type'));
+        $this->assertJson($response->getContent(), "No valid JSON returned.");
+
+        $after = json_decode($response->getContent(), true);
+        foreach (['uuid', 'email', 'nickname', 'firstname', 'surname', 'emailConfirmed', 'infoMails'] as $field) {
+            $this->assertArrayHasKey($field, $after);
+            $this->assertEquals($before[$field], $after[$field], "Field $field changed.");
+        }
+    }
 }

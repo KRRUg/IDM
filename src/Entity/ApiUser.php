@@ -51,9 +51,11 @@ class ApiUser implements UserInterface
     /**
      * @see UserInterface
      */
-    public function eraseCredentials()
+    #[\Deprecated]
+    public function eraseCredentials(): void
     {
-        // If you store any temporary, sensitive data on the user, clear it here
+        // Nothing to erase: ApiUser holds no plain credentials.
+        // Required by UserInterface until Symfony 8, marked #[\Deprecated] so Symfony 7.3+ no longer calls it.
     }
 
     /**
@@ -85,34 +87,5 @@ class ApiUser implements UserInterface
         $this->apiToken = $apiToken;
 
         return $this;
-    }
-
-    // TODO remove functions below after update to Symfony 6
-    /**
-     * @see UserInterface
-     */
-    public function getPassword(): ?string
-    {
-        // not needed for apps that do not check user passwords
-        return null;
-    }
-
-    /**
-     * @see UserInterface
-     */
-    public function getSalt(): ?string
-    {
-        // not needed for apps that do not check user passwords
-        return null;
-    }
-
-    /**
-     * A visual identifier that represents this user.
-     *
-     * @see UserInterface
-     */
-    public function getUsername(): string
-    {
-        return (string) $this->name;
     }
 }

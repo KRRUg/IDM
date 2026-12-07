@@ -10,9 +10,6 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Ramsey\Uuid\Uuid;
-use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
-use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
-use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @method User|null find($id, $lockMode = null, $lockVersion = null)
@@ -20,27 +17,13 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * @method User[]    findAll()
  * @method User[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
-class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface
+class UserRepository extends ServiceEntityRepository
 {
     use QueryHelper;
 
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, User::class);
-    }
-
-    /**
-     * Used to upgrade (rehash) the user's password automatically over time.
-     */
-    public function upgradePassword(UserInterface $user, string $newEncodedPassword): void
-    {
-        if (!$user instanceof User) {
-            throw new UnsupportedUserException(sprintf('Instances of "%s" are not supported.', $user::class));
-        }
-
-        $user->setPassword($newEncodedPassword);
-        $this->_em->persist($user);
-        $this->_em->flush();
     }
 
     /**
@@ -60,8 +43,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         foreach ($criteria as $k => $v) {
             $qb->andWhere($qb->expr()->eq("LOWER(u.{$k})", "LOWER(:{$k})"));
         }
-        $qb
-            ->setParameters($criteria)
+        $this->bindParameters($qb, $criteria)
             ->setMaxResults(1);
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -84,7 +66,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         foreach ($criteria as $k => $v) {
             $qb->andWhere($qb->expr()->eq("LOWER(u.{$k})", "LOWER(:{$k})"));
         }
-        $qb->setParameters($criteria);
+        $this->bindParameters($qb, $criteria);
 
         return $qb->getQuery()->getResult();
     }
@@ -148,7 +130,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             $qb->orderBy('u.nickname');
         } else {
             foreach ($sort as $s => $d) {
-                $qb->addOrderBy('u.'.$s, $d);
+                $qb->addOrderBy('u.'.$s, $this->sortDirection($d));
             }
         }
 
@@ -204,15 +186,14 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             }
         }
 
-        $qb
-            ->andWhere($qb->expr()->andX(...$criteria))
-            ->setParameters($parameter);
+        $qb->andWhere($qb->expr()->andX(...$criteria));
+        $this->bindParameters($qb, $parameter);
 
         if (empty($sort)) {
             $qb->orderBy('u.nickname');
         } else {
             foreach ($sort as $field => $dir) {
-                $qb->addOrderBy('u.'.$field, $dir);
+                $qb->addOrderBy('u.'.$field, $this->sortDirection($dir));
             }
         }
 

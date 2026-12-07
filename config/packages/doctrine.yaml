@@ -4,12 +4,19 @@ doctrine:
 
         # IMPORTANT: You MUST configure your server version,
         # either here or in the DATABASE_URL env var (see .env file)
-        #server_version: '14'
+        #server_version: '16'
+
     orm:
         #ONLY ENABLE FOR QUERY PROFILING!!!!!
         #profiling_collect_backtrace: true
         auto_generate_proxy_classes: true
+        enable_lazy_ghost_objects: true
+        validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        # ORM 3 maps GeneratedValue(AUTO) to IDENTITY on PostgreSQL. The existing tables use sequences (gamer_id_seq, ...),
+        # switching would need a data migration of the id columns.
+        identity_generation_preferences:
+            Doctrine\DBAL\Platforms\PostgreSQLPlatform: sequence
         auto_mapping: true
         mappings:
             App:
@@ -18,6 +25,9 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
+        controller_resolver:
+            # entities in controller arguments are mapped explicitly with #[MapEntity]
+            auto_mapping: false
         filters:
             userFilter:
                 class: App\Filter\UserFilter
@@ -36,6 +46,7 @@ when@prod:
             metadata_cache_driver:
                 type: pool
                 pool: doctrine.system_cache_pool
+            proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'
             query_cache_driver:
                 type: pool
                 pool: doctrine.system_cache_pool

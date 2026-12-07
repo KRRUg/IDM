@@ -1,3 +1,20 @@
-#index:
-#    path: /
-#    controller: App\Controller\DefaultController::index
+# yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
+
+# This file is the entry point to configure the routes of your app.
+# See also https://symfony.com/doc/current/routing.html
+
+# To list all registered routes, run the following command:
+#   bin/console debug:router
+
+restcontrollers:
+    resource: ../src/Controller/Rest/
+    type: attribute
+    prefix: /api
+
+controllers:
+    resource: ../src/Controller/Admin/
+    type: attribute
+
+kernel:
+    resource: ../src/Kernel.php
+    type: attribute

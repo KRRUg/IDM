@@ -7,13 +7,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class Search
 {
     /**
-     * @Assert\All({
-     *      @Assert\NotBlank,
-     *      @Assert\Uuid(strict=false)
-     * })
-     *
      * @var array|null
      */
+    #[Assert\All([
+        new Assert\NotBlank(),
+        new Assert\Uuid(strict: false),
+    ])]
     public $uuid = [];
 
     /**

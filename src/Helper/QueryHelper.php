@@ -2,6 +2,8 @@
 
 namespace App\Helper;
 
+use Doctrine\ORM\QueryBuilder;
+
 trait QueryHelper
 {
     /**
@@ -94,5 +96,26 @@ trait QueryHelper
             && (empty($values) || array_search($value, $values) !== false),
             ARRAY_FILTER_USE_BOTH
         );
+    }
+
+    /**
+     * Sets the query parameters from an associative array (name => value),
+     * as QueryBuilder::setParameters() only accepts a collection of Parameter objects since ORM 3.
+     */
+    protected function bindParameters(QueryBuilder $qb, array $parameters): QueryBuilder
+    {
+        foreach ($parameters as $name => $value) {
+            $qb->setParameter($name, $value);
+        }
+
+        return $qb;
+    }
+
+    /**
+     * Converts a sort direction ('asc' or 'desc', see filterArray()) for QueryBuilder::orderBy()/addOrderBy().
+     */
+    protected function sortDirection(string $direction): \SortDirection
+    {
+        return strtolower($direction) === 'desc' ? \SortDirection::Descending : \SortDirection::Ascending;
     }
 }

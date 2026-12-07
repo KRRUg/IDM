@@ -207,4 +207,24 @@ JSON;
         $this->assertEquals("application/json", $response->headers->get('Content-Type'));
         $this->assertJson($response->getContent(), "No valid JSON returned.");
     }
+
+    public function testClanUpdateEmptyObjectKeepsValues()
+    {
+        $uuid = Uuid::fromInteger(1001)->toString();
+        $this->client->request('GET', '/api/clans/' . $uuid);
+        $before = json_decode($this->client->getResponse()->getContent(), true);
+
+        // the body is merged into the existing clan, so an empty object changes nothing
+        $this->client->request('PATCH', '/api/clans/' . $uuid, [], [], ['CONTENT_TYPE' => 'application/json'], '{}');
+        $response = $this->client->getResponse();
+        $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
+        $this->assertEquals("application/json", $response->headers->get('Content-Type'));
+        $this->assertJson($response->getContent(), "No valid JSON returned.");
+
+        $after = json_decode($response->getContent(), true);
+        foreach (['uuid', 'name', 'clantag', 'website', 'description'] as $field) {
+            $this->assertArrayHasKey($field, $after);
+            $this->assertEquals($before[$field], $after[$field], "Field $field changed.");
+        }
+    }
 }

@@ -3,16 +3,14 @@
 namespace App\Transfer;
 
 use Symfony\Component\Validator\Constraints as Assert;
-use OpenApi\Annotations as OA;
+use OpenApi\Attributes as OA;
 
 class Bulk
 {
-    /**
-     * @Assert\All({
-     *      @Assert\NotBlank,
-     *      @Assert\Uuid(strict=false)
-     * })
-     * @OA\Property(type="array", @OA\Items(type="string"))
-     */
+    #[OA\Property(type: 'array', items: new OA\Items(type: 'string'))]
+    #[Assert\All([
+        new Assert\NotBlank(),
+        new Assert\Uuid(strict: false),
+    ])]
     public array $uuid = [];
 }

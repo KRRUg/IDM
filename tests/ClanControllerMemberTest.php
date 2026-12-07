@@ -224,4 +224,50 @@ JSON;
             $this->assertContains($ex, $array);
         }
     }
+
+    public function testGetMemberOfClanRedirectsToUser()
+    {
+        $uuid = Uuid::fromInteger(1001)->toString();
+        $user = Uuid::fromInteger(2)->toString();
+        $this->client->request('GET', '/api/clans/' . $uuid . "/users/" . $user);
+
+        $response = $this->client->getResponse();
+        $this->assertEquals(Response::HTTP_FOUND, $response->getStatusCode());
+        $this->assertStringEndsWith('/api/users/' . $user, $response->headers->get('Location'));
+    }
+
+    public function testGetMemberOfClanFailNotMember()
+    {
+        $uuid = Uuid::fromInteger(1001)->toString();
+        $user = Uuid::fromInteger(3)->toString();
+        $this->client->request('GET', '/api/clans/' . $uuid . "/users/" . $user);
+
+        $response = $this->client->getResponse();
+        $this->assertEquals(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+        $this->assertEquals("application/json", $response->headers->get('Content-Type'));
+        $this->assertJson($response->getContent());
+    }
+
+    public function testGetAdminOfClanRedirectsToUser()
+    {
+        $uuid = Uuid::fromInteger(1001)->toString();
+        $user = Uuid::fromInteger(1)->toString();
+        $this->client->request('GET', '/api/clans/' . $uuid . "/admins/" . $user);
+
+        $response = $this->client->getResponse();
+        $this->assertEquals(Response::HTTP_FOUND, $response->getStatusCode());
+        $this->assertStringEndsWith('/api/users/' . $user, $response->headers->get('Location'));
+    }
+
+    public function testGetAdminOfClanFailNotAdmin()
+    {
+        $uuid = Uuid::fromInteger(1001)->toString();
+        $user = Uuid::fromInteger(2)->toString();
+        $this->client->request('GET', '/api/clans/' . $uuid . "/admins/" . $user);
+
+        $response = $this->client->getResponse();
+        $this->assertEquals(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+        $this->assertEquals("application/json", $response->headers->get('Content-Type'));
+        $this->assertJson($response->getContent());
+    }
 }

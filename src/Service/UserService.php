@@ -231,7 +231,7 @@ class UserService
             return false;
         }
 
-        $hasher = $this->hasherFactory->getPasswordHasher($user);
+        $hasher = $this->hasherFactory->getPasswordHasher(User::class);
 
         $valid = $hasher->verify($user->getPassword(), $password);
         if ($valid && $hasher->needsRehash($user->getPassword())) {
